@@ -1,0 +1,588 @@
+<title>Website Build Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: a two-column build sheet. Choices on the left, a live mock-up and running price on the right (sticky). Stacks on phones. */
+:root{
+  --paper:#F3F5F9; --surface:#FFFFFF; --ink:#121A2E; --muted:#596379; --line:#D8DEE9;
+  --accent:#2B54D8; --accent-ink:#FFFFFF; --accent-soft:#E4EAFB; --mark:#F2B33D; --ok:#1E8757;
+  --m-block:#E6EAF2; --m-block-2:#CDD5E3; --shadow:0 1px 2px rgba(18,26,46,.06),0 8px 24px rgba(18,26,46,.08);
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0D1220; --surface:#151C2D; --ink:#E7EBF4; --muted:#9AA4BA; --line:#2A3449;
+  --accent:#7D9BFF; --accent-ink:#0D1220; --accent-soft:#1D2848; --mark:#F2B33D; --ok:#4CC38A;
+  --m-block:#222B40; --m-block-2:#323D57; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0D1220; --surface:#151C2D; --ink:#E7EBF4; --muted:#9AA4BA; --line:#2A3449;
+  --accent:#7D9BFF; --accent-ink:#0D1220; --accent-soft:#1D2848; --mark:#F2B33D; --ok:#4CC38A;
+  --m-block:#222B40; --m-block-2:#323D57; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35); color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.1;text-wrap:balance;margin:0}
+.eyebrow{font:600 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Intro */
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:20px;border-bottom:1px solid var(--line)}
+.top .who{font:700 15px/1 var(--f-display)}
+.intro{padding-block:40px 28px;display:grid;gap:14px;max-width:760px}
+.intro h1{font-size:clamp(34px,5.4vw,58px);font-weight:800;letter-spacing:-.02em}
+.intro h1 em{font-style:normal;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--mark) 55%,transparent) 62%)}
+.intro p{color:var(--muted);font-size:18px;margin:0;max-width:62ch}
+
+/* Builder grid */
+.builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:start}
+.left{display:grid;gap:32px;min-width:0}
+.right{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:grid;gap:16px;min-width:0}
+.step{display:grid;gap:14px}
+.step-h{display:flex;align-items:baseline;gap:10px}
+.step-h .n{font:600 13px/1 var(--f-mono);color:var(--accent)}
+.step-h h2{font-size:22px;font-weight:700}
+
+/* Tier cards */
+.tiers{display:grid;gap:10px}
+.tier{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--surface);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s}
+.tier:hover{border-color:var(--m-block-2)}
+.tier[aria-checked="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.tier .t-name{font:700 17px/1.25 var(--f-display)}
+.tier .t-price{font:600 15px/1.25 var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.tier .t-sub{grid-column:1/-1;color:var(--muted);font-size:14px}
+.tier .t-group{grid-column:1/-1}
+.group-label{margin-top:8px}
+
+/* Extras */
+.extras{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.opt input{margin-top:4px;width:18px;height:18px;accent-color:var(--accent)}
+.opt .o-name{font-weight:600}
+.opt .o-sub{grid-column:2/-1;color:var(--muted);font-size:14px}
+.opt .o-price{font:600 14px/1.5 var(--f-mono);white-space:nowrap}
+.opt.disabled{opacity:.55}
+.seg{display:flex;flex-wrap:wrap;gap:6px;grid-column:2/-1;margin-top:6px}
+.seg button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* Preview */
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);display:grid;gap:12px}
+.stage-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 11px/1 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;padding:6px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.screen{position:relative;height:360px;display:grid;place-items:center;overflow:hidden;border-radius:10px;background:var(--paper)}
+.screen > *{animation:swap .35s ease both}
+@keyframes swap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Mock-up parts (m-) */
+.m-browser{width:calc(100% - 24px);height:calc(100% - 24px);border-radius:8px;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.m-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--line);flex:none}
+.m-dots{display:flex;gap:4px}.m-dots i{width:7px;height:7px;border-radius:50%;background:var(--m-block-2)}
+.m-url{font:11px/1 var(--f-mono);color:var(--muted);background:var(--paper);border-radius:4px;padding:4px 8px;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.m-nav{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex:none;min-width:0}
+.m-logo{font:800 12px/1 var(--f-display);white-space:nowrap}
+.m-links{display:flex;flex-wrap:wrap;gap:4px 9px;font-size:10px;color:var(--muted);justify-content:flex-end;flex:1;min-width:0}
+.m-links span.on{color:var(--accent);font-weight:600}
+.m-cart{font:600 10px/1 var(--f-mono);background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:4px 7px;white-space:nowrap}
+.m-view{position:relative;flex:1;overflow:hidden}
+.m-scroll{display:grid;gap:10px;padding:12px}
+.m-scroll.auto{animation:autoscroll 14s ease-in-out infinite alternate}
+@keyframes autoscroll{0%,8%{transform:translateY(0)}92%,100%{transform:translateY(calc(-100% + 230px))}}
+.m-hero{border-radius:6px;padding:16px 14px;background:linear-gradient(135deg,var(--accent-soft),var(--m-block));display:grid;gap:6px}
+.m-hero b{font:800 15px/1.15 var(--f-display);max-width:20ch}
+.m-hero small{font-size:10px;color:var(--muted)}
+.m-btn{justify-self:start;font-size:10px;font-weight:600;background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:5px 9px}
+.m-lines{display:grid;gap:5px}.m-lines i{height:6px;border-radius:3px;background:var(--m-block)}.m-lines i:nth-child(2){width:86%}.m-lines i:nth-child(3){width:64%}
+.m-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.m-cards div{border:1px solid var(--line);border-radius:5px;padding:7px;display:grid;gap:4px;font-size:9px;font-weight:600}
+.m-cards div::before{content:"";height:30px;border-radius:3px;background:var(--m-block)}
+.m-sec{font:700 11px/1 var(--f-display);margin-top:2px}
+.m-gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.m-gallery i{aspect-ratio:1;border-radius:3px;background:var(--m-block-2);max-width:100%}
+.m-gallery i:nth-child(odd){background:var(--m-block)}
+.m-form{border:1px solid var(--line);border-radius:6px;padding:10px;display:grid;gap:5px}
+.m-form .in{height:16px;border-radius:3px;border:1px solid var(--line);background:var(--paper);font-size:8px;color:var(--muted);padding:3px 5px;line-height:1}
+.m-form .row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.m-tag{font:600 8px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ok)}
+.m-contact{border-radius:6px;background:var(--m-block);padding:10px;font-size:10px;display:grid;gap:2px}
+.m-ref{border:1px dashed var(--accent);border-radius:6px;padding:9px 10px;display:grid;gap:3px;font-size:10px}
+.m-ref b{font:700 11px/1.2 var(--f-display)}
+.m-ref code{font:9px/1 var(--f-mono);background:var(--accent-soft);color:var(--accent);padding:4px 6px;border-radius:3px;justify-self:start}
+.m-toast{position:absolute;right:10px;bottom:10px;width:min(210px,70%);background:var(--ink);color:var(--paper);border-radius:7px;padding:9px 10px;font-size:10px;display:grid;gap:2px;box-shadow:var(--shadow);animation:toast 6s ease infinite}
+.m-toast b{font-size:10px}
+@keyframes toast{0%,10%{opacity:0;transform:translateY(12px)}18%,80%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(12px)}}
+.m-shop{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.m-shop div{display:grid;gap:3px;font-size:9px}
+.m-shop div::before{content:"";aspect-ratio:1;border-radius:4px;background:var(--m-block-2)}
+.m-shop div:nth-child(even)::before{background:var(--m-block)}
+.m-shop span{font:600 9px/1 var(--f-mono)}
+.m-checkout{display:flex;justify-content:space-between;align-items:center;border-radius:6px;background:var(--m-block);padding:8px 10px;font-size:10px}
+/* Portal */
+.m-app{flex:1;display:grid;grid-template-columns:92px 1fr;min-height:0}
+.m-side{border-right:1px solid var(--line);padding:10px 8px;display:grid;align-content:start;gap:4px;font-size:10px;color:var(--muted)}
+.m-side span{padding:5px 6px;border-radius:4px}.m-side span.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.m-main{padding:10px 12px;display:grid;align-content:start;gap:8px;min-width:0}
+.m-main h4{margin:0;font:700 13px/1.1 var(--f-display)}
+.m-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.m-stats div{border:1px solid var(--line);border-radius:5px;padding:6px;font-size:8px;color:var(--muted);display:grid;gap:2px}
+.m-stats b{font:600 13px/1 var(--f-mono);color:var(--ink)}
+.m-docs{display:grid;gap:3px}
+.m-docs div{display:flex;justify-content:space-between;gap:6px;font-size:9px;border-bottom:1px solid var(--line);padding-block:4px}
+.m-docs span{color:var(--muted);font-family:var(--f-mono);font-size:8px}
+.m-msg{display:grid;gap:4px}
+.m-msg p{margin:0;font-size:9px;padding:6px 8px;border-radius:8px;background:var(--m-block);max-width:80%}
+.m-msg p.me{justify-self:end;background:var(--accent);color:var(--accent-ink)}
+/* Phone */
+.m-phones{display:flex;gap:18px;align-items:center;justify-content:center}
+.m-phone{width:158px;height:318px;border-radius:26px;border:6px solid var(--ink);background:var(--surface);overflow:hidden;display:flex;flex-direction:column;position:relative}
+.m-phone .notch{width:54px;height:12px;border-radius:0 0 8px 8px;background:var(--ink);margin:0 auto;flex:none}
+.m-phone .pv{padding:8px;display:grid;gap:7px;align-content:start;flex:1}
+.m-install{position:absolute;left:6px;right:6px;bottom:8px;background:var(--ink);color:var(--paper);border-radius:9px;padding:8px;font-size:9px;display:flex;gap:7px;align-items:center;animation:toast 7s ease infinite}
+.m-icon{width:24px;height:24px;border-radius:6px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:800 10px/1 var(--f-display);flex:none}
+.m-home{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:14px 10px}
+.m-home i{aspect-ratio:1;border-radius:8px;background:var(--m-block);max-width:100%}
+.m-home .m-icon{width:auto;height:auto;aspect-ratio:1;border-radius:8px;box-shadow:0 0 0 2px var(--mark)}
+.m-badge{position:absolute;top:10px;left:10px;font:600 10px/1 var(--f-mono);background:var(--mark);color:#1b1404;padding:5px 7px;border-radius:5px;z-index:2}
+.caption{color:var(--muted);font-size:14px;margin:0}
+.includes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin:0;padding:0;list-style:none;font-size:14px}
+.includes li{display:flex;gap:7px}.includes li::before{content:"✓";color:var(--ok);font-weight:700}
+
+/* Total */
+.total{background:var(--ink);color:var(--paper);border-radius:14px;padding:18px;display:grid;gap:12px}
+.total .eyebrow{color:color-mix(in srgb,var(--paper) 65%,transparent)}
+.lines{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:14px}
+.lines li{display:flex;justify-content:space-between;gap:12px}
+.lines li span:last-child{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:1px solid color-mix(in srgb,var(--paper) 22%,transparent);padding-top:12px}
+.sum .big{font:700 clamp(24px,3.4vw,32px)/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.sum .mo{font:600 14px/1 var(--f-mono);color:color-mix(in srgb,var(--paper) 75%,transparent)}
+.cta{border:0;border-radius:8px;padding:12px 16px;background:var(--mark);color:#1b1404;font-weight:600;cursor:pointer}
+.note{font-size:12.5px;color:color-mix(in srgb,var(--paper) 65%,transparent);margin:0}
+
+/* Compare + quote sections */
+.section{padding-top:64px;display:grid;gap:18px}
+.section > h2{font-size:clamp(26px,3.6vw,36px);font-weight:800}
+.section > p{color:var(--muted);margin:0;max-width:62ch}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}
+thead th{font:700 13px/1.2 var(--f-display);vertical-align:bottom}
+thead th small{display:block;font:600 12px/1.4 var(--f-mono);color:var(--muted);margin-top:4px}
+tbody tr:last-child td{border-bottom:0}
+td.y{color:var(--ok);font-weight:700}td.n{color:var(--m-block-2)}
+th.sel,td.sel{background:var(--accent-soft)}
+
+.quote{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+form{display:grid;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px}
+.field{display:grid;gap:6px}
+.field label{font-weight:600;font-size:14px}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--paper);width:100%}
+.field textarea{min-height:96px;resize:vertical}
+.field .err{color:#C2412D;font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.submit{border:0;border-radius:8px;padding:12px 16px;background:var(--accent);color:var(--accent-ink);font-weight:600;cursor:pointer;justify-self:start}
+.summary{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:12px}
+.summary pre{margin:0;white-space:pre-wrap;font:13px/1.6 var(--f-mono);background:var(--paper);border-radius:8px;padding:14px;max-height:340px;overflow:auto}
+.summary .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ghost{border:1px solid var(--line);background:transparent;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:600}
+.contact{font:600 15px/1.4 var(--f-mono);user-select:all}
+
+.mbar{display:none}
+@media (max-width:900px){
+  .builder{grid-template-columns:minmax(0,1fr);gap:28px}
+  .left,.right{display:contents}
+  .s-pick{order:1}.stage{order:2}.s-extras{order:3}.total{order:4}
+  .quote{grid-template-columns:minmax(0,1fr)}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;justify-content:space-between;align-items:center;gap:12px;background:var(--ink);color:var(--paper);
+    padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+  .mbar .big{font:700 18px/1.1 var(--f-mono);font-variant-numeric:tabular-nums}
+  .mbar small{display:block;font-size:11px;opacity:.7}
+}
+@media (max-width:520px){
+  .screen{height:320px}
+  .includes{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .m-app{grid-template-columns:70px 1fr}
+  .m-phones .m-phone:first-child{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
+<header class="top wrap">
+  <span class="who" id="bizName">Web design &amp; development</span>
+  <span class="eyebrow">Build sheet · 2026 pricing</span>
+</header>
+
+<section class="intro wrap">
+  <span class="eyebrow">Pick a package, see the site</span>
+  <h1>See what your site looks like <em>before you pay for it.</em></h1>
+  <p>Choose a package to see a live mock-up of what you'd get, from a simple one-page site to a full store or a client portal. Add extras, and the price updates as you go. When it looks right, request a quote.</p>
+</section>
+
+<main class="builder wrap">
+  <div class="left">
+    <section class="step s-pick" aria-labelledby="h-pick">
+      <div class="step-h"><span class="n">1</span><h2 id="h-pick">Pick your build</h2></div>
+      <div class="tiers" id="tiers" role="radiogroup" aria-labelledby="h-pick"></div>
+    </section>
+
+    <section class="step s-extras" aria-labelledby="h-extras">
+      <div class="step-h"><span class="n">2</span><h2 id="h-extras">Add extras</h2></div>
+      <div class="extras">
+        <div class="opt">
+          <span></span>
+          <span class="o-name">Photography</span>
+          <span class="o-price mono" id="photoPrice">—</span>
+          <span class="o-sub">Real photos of you, your team and your work, shot on location.</span>
+          <div class="seg" id="photoSeg" role="group" aria-label="Photography">
+            <button type="button" data-v="none" aria-pressed="true">None</button>
+            <button type="button" data-v="half" aria-pressed="false">Half day · $250–$500</button>
+            <button type="button" data-v="full" aria-pressed="false">Full day · $500–$900</button>
+          </div>
+        </div>
+        <label class="opt" for="x-logo">
+          <input type="checkbox" id="x-logo">
+          <span class="o-name">Logo design</span>
+          <span class="o-price mono">$200–$500</span>
+          <span class="o-sub">A custom logo with versions for light and dark backgrounds.</span>
+        </label>
+        <label class="opt" for="x-brand">
+          <input type="checkbox" id="x-brand">
+          <span class="o-name">Brand kit</span>
+          <span class="o-price mono">$500–$900</span>
+          <span class="o-sub">Colors, fonts, logo usage and social templates, so everything you put out matches.</span>
+        </label>
+        <label class="opt" for="x-ios" id="iosOpt">
+          <input type="checkbox" id="x-ios">
+          <span class="o-name">Native iOS app</span>
+          <span class="o-price mono">+$3,000–$6,000</span>
+          <span class="o-sub" id="iosSub">Your portal as a real App Store app. Launch date depends on Apple's review.</span>
+        </label>
+        <label class="opt" for="x-care">
+          <input type="checkbox" id="x-care" checked>
+          <span class="o-name">Care plan</span>
+          <span class="o-price mono" id="carePrice">$40/mo</span>
+          <span class="o-sub">Hosting, updates, backups, security fixes and small content changes each month.</span>
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <aside class="right">
+    <section class="stage" aria-label="Live preview">
+      <div class="stage-h">
+        <span class="eyebrow">Live preview · example business</span>
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="screen" id="screen"></div>
+      <p class="caption" id="caption"></p>
+      <ul class="includes" id="includes"></ul>
+    </section>
+
+    <section class="total" aria-label="Price estimate">
+      <span class="eyebrow">Your estimate</span>
+      <ul class="lines" id="lines"></ul>
+      <div class="sum">
+        <span class="big" id="total">$0</span>
+        <span class="mo" id="monthly"></span>
+      </div>
+      <button class="cta" type="button" id="toQuote">Request a quote for this build</button>
+      <p class="note">Estimate only. Ranges depend on how many pages, products or features you need. Your final quote is fixed before work starts.</p>
+    </section>
+  </aside>
+</main>
+
+<section class="section wrap" aria-labelledby="h-compare">
+  <span class="eyebrow">Side by side</span>
+  <h2 id="h-compare">Compare packages</h2>
+  <p>Each website package includes everything in the one before it. The portals are a separate track, built for businesses that work with clients over time.</p>
+  <div class="table-wrap"><table id="compare"></table></div>
+</section>
+
+<section class="section wrap" id="quote" aria-labelledby="h-quote">
+  <span class="eyebrow">Last step</span>
+  <h2 id="h-quote">Request a quote</h2>
+  <p>Tell me a little about your business. Your package and extras from above are filled in for you.</p>
+  <div class="quote">
+    <form id="qform" novalidate>
+      <div class="two">
+        <div class="field"><label for="q-name">Your name</label><input id="q-name" autocomplete="name" required><span class="err" hidden>Enter your name.</span></div>
+        <div class="field"><label for="q-biz">Business name</label><input id="q-biz" autocomplete="organization"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="q-email">Email</label><input id="q-email" type="email" autocomplete="email" required><span class="err" hidden>Enter an email like name@example.com.</span></div>
+        <div class="field"><label for="q-when">When do you need it?</label>
+          <select id="q-when"><option>Flexible</option><option>Within a month</option><option>1–3 months</option><option>3+ months</option></select></div>
+      </div>
+      <div class="field"><label for="q-notes">What should the site do for you?</label><textarea id="q-notes" placeholder="For example: get more booking requests, sell my prints online, share files with clients."></textarea></div>
+      <button class="submit" type="submit">Build my quote request</button>
+    </form>
+    <div class="summary" id="summary">
+      <span class="eyebrow">Your request</span>
+      <pre id="sumText"></pre>
+      <div class="row"><button class="ghost" type="button" id="copy">Copy request</button><span class="caption" id="copyMsg" aria-live="polite"></span></div>
+      <p class="caption">Send it to:</p>
+      <span class="contact" id="contact"></span>
+    </div>
+  </div>
+</section>
+
+<div class="mbar" aria-hidden="false">
+  <div><small id="mTier"></small><span class="big" id="mTotal"></span></div>
+  <button class="cta" type="button" id="mQuote">Get a quote</button>
+</div>
+
+<script>
+/* ===== Edit these to make it yours ===== */
+const BUSINESS = "Web design & development"; // your studio or personal name
+const CONTACT  = "you@yourbusiness.com";     // where clients send their request
+const ONE_PAGE_PRICE = null;                 // e.g. [600, 800]; null shows "Ask"
+/* ======================================= */
+
+const TIERS = [
+  {id:"one-page", group:"Websites", name:"One-page site", price:ONE_PAGE_PRICE, care:"site", pages:"1 page",
+   sub:"One long, scrolling page. Visitors call or email you directly.",
+   inc:["Single scrolling page","Mobile-friendly","Contact details & map link","Basic SEO"]},
+  {id:"starter", group:"Websites", name:"Starter site", price:[1150,1150], care:"site", pages:"5 pages",
+   sub:"5 pages, a quote request form, and SEO so people can find you.",
+   inc:["5 pages","Request-a-quote form","SEO setup","Mobile-friendly"]},
+  {id:"growth", group:"Websites", name:"Growth site", price:[1950,1950], care:"site", pages:"8 pages",
+   sub:"Everything in Starter, plus 8 pages, a referral system and instant lead alerts.",
+   inc:["Everything in Starter","8 pages","Referral system","Instant lead alerts"]},
+  {id:"full", group:"Websites", name:"Full Package", price:[4750,4750], care:"store", pages:"8 pages + store",
+   sub:"Everything in Growth, built custom in Next.js, with a Stripe store and animated scrolling.",
+   inc:["Everything in Growth","Custom Next.js build","Stripe online store","Animated scrolling pages"]},
+  {id:"portal", group:"Client portals", name:"Lean portal", price:[3500,6000], care:"portal", pages:"Web app",
+   sub:"Client logins, shared documents, messaging, and an admin dashboard for you.",
+   inc:["Client logins","Document sharing","Messaging","Admin dashboard"]},
+  {id:"pwa", group:"Client portals", name:"Portal + PWA", price:[6000,9000], care:"portal", pages:"Web app + phone app",
+   sub:"The portal, installable on phones like an app, with its own home-screen icon.",
+   inc:["Everything in Lean portal","Installs on iPhone & Android","Home-screen icon","Works full-screen like an app"]},
+];
+const CARE = {site:[40,40,"Site care"], store:[75,75,"Store care"], portal:[100,250,"Portal/app care"]};
+const PHOTO = {none:null, half:[250,500,"Photography · half day"], full:[500,900,"Photography · full day"]};
+
+const state = {tier:"starter", photo:"none", logo:false, brand:false, ios:false, care:true};
+const $ = s => document.querySelector(s);
+const fmt = n => "$" + n.toLocaleString("en-US");
+const rng = p => !p ? "Ask" : (p[0]===p[1] ? fmt(p[0]) : fmt(p[0]) + "–" + fmt(p[1]));
+const tier = () => TIERS.find(t => t.id === state.tier);
+const isPortal = () => tier().group === "Client portals";
+
+/* --- Tier cards --- */
+function renderTiers(){
+  let html = "", last = "";
+  TIERS.forEach(t => {
+    if (t.group !== last){ html += `<span class="eyebrow group-label">${t.group}</span>`; last = t.group; }
+    html += `<button type="button" class="tier" role="radio" data-id="${t.id}" aria-checked="${t.id===state.tier}">
+      <span class="t-name">${t.name}</span><span class="t-price">${rng(t.price)}</span>
+      <span class="t-sub">${t.sub}</span></button>`;
+  });
+  $("#tiers").innerHTML = html;
+}
+$("#tiers").addEventListener("click", e => {
+  const b = e.target.closest(".tier"); if (!b) return;
+  setTier(b.dataset.id);
+});
+function setTier(id){
+  if (!TIERS.some(t => t.id === id)) return;
+  state.tier = id;
+  if (!isPortal()) state.ios = false;
+  try { history.replaceState(null, "", "#" + id); } catch(e){}
+  update(true);
+}
+
+/* --- Mock-ups --- */
+const dots = `<span class="m-dots"><i></i><i></i><i></i></span>`;
+const browser = (url, nav, body, extra="") => `<div class="m-browser"><div class="m-bar">${dots}<span class="m-url">${url}</span></div>${nav}<div class="m-view">${body}${extra}</div></div>`;
+const nav = (links, cart) => `<div class="m-nav"><b class="m-logo">Harbor &amp; Pine</b><div class="m-links">${links.map((l,i)=>`<span class="${i===0?"on":""}">${l}</span>`).join("")}</div>${cart?`<span class="m-cart">Cart 2</span>`:""}</div>`;
+const hero = (t, b) => `<div class="m-hero"><small>Landscaping · Portland, OR</small><b>${t}</b><span class="m-btn">${b}</span></div>`;
+const lines = `<div class="m-lines"><i></i><i></i><i></i></div>`;
+const cards = `<div class="m-cards"><div>Garden design</div><div>Lawn care</div><div>Patios</div></div>`;
+const gallery = `<div class="m-sec">Recent work</div><div class="m-gallery"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>`;
+const form = `<div class="m-form"><span class="m-tag">Request a quote</span><div class="row"><span class="in">Name</span><span class="in">Email</span></div><span class="in">Project details…</span><span class="m-btn">Send request</span></div>`;
+
+const MOCKS = {
+  "one-page": () => browser("harborpine.com", nav(["About","Services","Work","Contact"]),
+    `<div class="m-scroll auto">${hero("Gardens built to last the Portland rain","Call us")}${lines}<div class="m-sec">What we do</div>${cards}${gallery}${lines}<div class="m-contact"><b>Call (555) 014-2290</b><span>hello@harborpine.com · Mon–Sat</span></div></div>`),
+  "starter": () => browser("harborpine.com", nav(["Home","About","Services","Gallery","Contact"]),
+    `<div class="m-scroll">${hero("Gardens built to last the Portland rain","Get a free quote")}${cards}${form}</div>`),
+  "growth": () => browser("harborpine.com", nav(["Home","About","Services","Gallery","Reviews","FAQ","Refer","Contact"]),
+    `<div class="m-scroll">${hero("Gardens built to last the Portland rain","Get a free quote")}<div class="m-ref"><b>Know someone who needs a yard refresh?</b><span>Share your link. When they book, you both get a thank-you.</span><code>harborpine.com/r/dana</code></div>${form}</div>`,
+    `<div class="m-toast"><b>🔔 New quote request</b><span>Dana M. · Backyard patio · via referral</span></div>`),
+  "full": () => browser("harborpine.com/shop", nav(["Home","About","Services","Gallery","Reviews","FAQ","Refer","Contact","Shop"], true),
+    `<div class="m-scroll auto">${hero("Plants, tools & gift cards, delivered","Shop now")}<div class="m-sec">Best sellers</div><div class="m-shop"><div>Native fern<span>$24</span></div><div>Pruning kit<span>$58</span></div><div>Gift card<span>$50</span></div><div>Planter box<span>$89</span></div><div>Seed bundle<span>$16</span></div><div>Soil mix<span>$19</span></div></div><div class="m-checkout"><span>2 items · $82</span><span class="m-btn">Secure checkout</span></div>${cards}${form}</div>`),
+  "portal": () => browser("portal.harborpine.com", "",
+    `<div class="m-app" style="height:100%"><div class="m-side"><span class="on">Dashboard</span><span>Documents</span><span>Messages</span><span>Invoices</span><span>Admin</span></div>
+     <div class="m-main"><h4>Welcome back, Dana</h4><div class="m-stats"><div>Open projects<b>2</b></div><div>New files<b>5</b></div><div>Unread<b>3</b></div></div>
+     <div class="m-docs"><div>Patio design v3.pdf<span>Today</span></div><div>Plant list.xlsx<span>Mon</span></div><div>Signed estimate.pdf<span>Oct 12</span></div></div>
+     <div class="m-msg"><p>Can we swap the pavers for slate?</p><p class="me">Yes. Updated plan is in Documents.</p></div></div></div>`),
+  "pwa": () => `<div class="m-phones">
+     <div class="m-phone"><div class="notch"></div><div class="m-home"><i></i><i></i><i></i><i></i><i></i><span class="m-icon">H&amp;P</span><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+     <div class="m-phone"><div class="notch"></div><div class="pv"><b style="font:700 12px/1.1 var(--f-display)">Welcome back, Dana</b>
+       <div class="m-stats" style="grid-template-columns:1fr 1fr"><div>Projects<b>2</b></div><div>Unread<b>3</b></div></div>
+       <div class="m-docs"><div>Patio design v3.pdf<span>Today</span></div><div>Plant list.xlsx<span>Mon</span></div></div>
+       <div class="m-msg"><p>Slate instead of pavers?</p><p class="me">Done. See Documents.</p></div></div>
+       <div class="m-install"><span class="m-icon">H&amp;P</span><span><b>Add to Home Screen</b><br>Opens like an app</span></div></div></div>`,
+};
+
+function renderPreview(){
+  const t = tier();
+  const scr = $("#screen");
+  let html = MOCKS[t.id]();
+  if (state.ios) html += `<span class="m-badge">+ App Store app</span>`;
+  scr.innerHTML = html;
+  const chips = [t.pages];
+  if (["one-page","full"].includes(t.id)) chips.push("Animated scroll");
+  if (t.id==="growth"||t.id==="full") chips.push("Lead alerts");
+  if (t.id==="full") chips.push("Store");
+  if (isPortal()) chips.push("Logins");
+  $("#chips").innerHTML = chips.map(c=>`<span class="chip">${c}</span>`).join("");
+  $("#caption").textContent = t.sub;
+  $("#includes").innerHTML = t.inc.map(i=>`<li>${i}</li>`).join("");
+}
+
+/* --- Pricing --- */
+function items(){
+  const t = tier(), out = [[t.name, t.price]];
+  if (PHOTO[state.photo]) out.push([PHOTO[state.photo][2], PHOTO[state.photo]]);
+  if (state.logo) out.push(["Logo design",[200,500]]);
+  if (state.brand) out.push(["Brand kit",[500,900]]);
+  if (state.ios) out.push(["Native iOS app",[3000,6000]]);
+  return out;
+}
+function careFor(){
+  if (!state.care) return null;
+  const key = state.ios ? "portal" : tier().care;
+  return CARE[key];
+}
+function totals(){
+  let lo=0, hi=0, ask=false;
+  items().forEach(([,p]) => { if (!p) ask = true; else { lo+=p[0]; hi+=p[1]; } });
+  let txt = (lo||hi) ? rng([lo,hi]) : "";
+  if (ask) txt = txt ? txt + " + site" : "Ask for price";
+  return txt;
+}
+function moText(){ const c = careFor(); return c ? `+ ${rng(c)}/mo` : ""; }
+
+function renderTotal(){
+  $("#lines").innerHTML = items().map(([n,p])=>`<li><span>${n}</span><span>${rng(p)}</span></li>`).join("")
+    + (careFor() ? `<li><span>${careFor()[2]}</span><span>${rng(careFor())}/mo</span></li>` : "");
+  $("#total").textContent = totals();
+  $("#monthly").textContent = moText();
+  $("#mTotal").textContent = totals();
+  $("#mTier").textContent = tier().name + (moText() ? " · " + moText() : "");
+  $("#photoPrice").textContent = PHOTO[state.photo] ? rng(PHOTO[state.photo]) : "—";
+  const c = CARE[state.ios ? "portal" : tier().care];
+  $("#carePrice").textContent = rng(c) + "/mo";
+}
+
+/* --- Extras --- */
+$("#photoSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  state.photo = b.dataset.v;
+  $("#photoSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x===b));
+  update(false);
+});
+["logo","brand","ios","care"].forEach(k => $("#x-"+k).addEventListener("change", e => {
+  state[k] = e.target.checked; update(k==="ios");
+}));
+function syncIos(){
+  const ok = isPortal(), box = $("#x-ios");
+  box.disabled = !ok; box.checked = state.ios;
+  $("#iosOpt").classList.toggle("disabled", !ok);
+  $("#iosSub").textContent = ok ? "Your portal as a real App Store app. Launch date depends on Apple's review."
+                                : "Available with a client portal package.";
+}
+
+/* --- Compare table --- */
+function renderCompare(){
+  const rows = [
+    ["Pages", t => ({"one-page":"1","starter":"5","growth":"8","full":"8 + shop","portal":"App","pwa":"App"})[t.id]],
+    ["Mobile-friendly", () => true],
+    ["SEO setup", () => true],
+    ["Request-a-quote form", t => t.id!=="one-page"],
+    ["Referral system", t => ["growth","full"].includes(t.id)],
+    ["Instant lead alerts", t => ["growth","full"].includes(t.id)],
+    ["Custom Next.js build", t => t.id!=="one-page" && t.id!=="starter" && t.id!=="growth"],
+    ["Stripe online store", t => t.id==="full"],
+    ["Animated scrolling", t => ["one-page","full"].includes(t.id)],
+    ["Client logins & messaging", t => t.group==="Client portals"],
+    ["Document sharing & admin", t => t.group==="Client portals"],
+    ["Installs on phones", t => t.id==="pwa"],
+    ["Care plan from", t => rng(CARE[t.care]) + "/mo"],
+  ];
+  const sel = t => t.id===state.tier ? ' class="sel"' : "";
+  let h = `<thead><tr><th>Feature</th>${TIERS.map(t=>`<th${sel(t)}>${t.name}<small>${rng(t.price)}</small></th>`).join("")}</tr></thead><tbody>`;
+  rows.forEach(([label,fn]) => {
+    h += `<tr><td>${label}</td>` + TIERS.map(t => {
+      const v = fn(t), s = t.id===state.tier ? " sel" : "";
+      if (v===true) return `<td class="y${s}" aria-label="Included">✓</td>`;
+      if (v===false) return `<td class="n${s}" aria-label="Not included">—</td>`;
+      return `<td class="mono${s}">${v}</td>`;
+    }).join("") + `</tr>`;
+  });
+  $("#compare").innerHTML = h + "</tbody>";
+}
+
+/* --- Quote --- */
+function summaryText(){
+  const v = id => $(id).value.trim();
+  const ex = items().slice(1).map(([n,p]) => `  - ${n} (${rng(p)})`).join("\n") || "  - None";
+  return [
+    `Quote request`,
+    ``,
+    `Name: ${v("#q-name") || "—"}`,
+    `Business: ${v("#q-biz") || "—"}`,
+    `Email: ${v("#q-email") || "—"}`,
+    `Timeline: ${v("#q-when")}`,
+    ``,
+    `Package: ${tier().name} (${rng(tier().price)})`,
+    `Extras:`,
+    ex,
+    `Care plan: ${careFor() ? rng(careFor()) + "/mo" : "No"}`,
+    `Estimate: ${totals()}${moText() ? " " + moText() : ""}`,
+    ``,
+    `Goals: ${v("#q-notes") || "—"}`,
+  ].join("\n");
+}
+function renderSummary(){ $("#sumText").textContent = summaryText(); }
+$("#qform").addEventListener("input", renderSummary);
+$("#qform").addEventListener("submit", e => {
+  e.preventDefault();
+  let ok = true;
+  const chk = (id, test) => { const el=$(id), err=el.parentElement.querySelector(".err"); const good=test(el.value.trim()); err.hidden=good; el.setAttribute("aria-invalid", !good); if(!good && ok){ el.focus(); ok=false; } };
+  chk("#q-name", s => s.length > 0);
+  chk("#q-email", s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s));
+  if (!ok) return;
+  renderSummary();
+  $("#copyMsg").textContent = "Ready. Copy it and send it to the address below.";
+  $("#summary").scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+$("#copy").addEventListener("click", () => {
+  const text = summaryText();
+  const fallback = () => { const r=document.createRange(); r.selectNodeContents($("#sumText")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); $("#copyMsg").textContent="Selected. Press copy on your device."; };
+  try { navigator.clipboard.writeText(text).then(()=>{$("#copyMsg").textContent="Copied.";}, fallback); } catch(e){ fallback(); }
+});
+const goQuote = () => $("#quote").scrollIntoView({behavior:"smooth"});
+$("#toQuote").addEventListener("click", goQuote);
+$("#mQuote").addEventListener("click", goQuote);
+
+/* --- Boot --- */
+function update(preview){
+  renderTiers(); syncIos(); renderTotal(); renderCompare(); renderSummary();
+  if (preview) renderPreview();
+}
+$("#bizName").textContent = BUSINESS;
+$("#contact").textContent = CONTACT;
+const fromHash = () => { const h = location.hash.slice(1); if (TIERS.some(t=>t.id===h)) { state.tier = h; if(!isPortal()) state.ios=false; } };
+fromHash();
+window.addEventListener("hashchange", () => { fromHash(); update(true); });
+update(true);
+</script>

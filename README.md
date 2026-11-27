@@ -10,6 +10,8 @@ A place for random ideas, notes and small experiments from when I'm away from my
 | [`ideas/`](ideas/) | Ideas worth a bit more thought — one file per idea (copy [`ideas/_template.md`](ideas/_template.md)). |
 | [`projects/`](projects/) | Ideas that turned into actual code or prototypes — one folder per project. |
 
+
+
 ## Workflow
 
 1. Got a thought? Add a line to `INBOX.md`.
